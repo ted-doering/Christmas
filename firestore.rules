@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /plans/{planId} {
+      // Anyone with the link can read the plan.
+      allow read: if true;
+      // Only these Google accounts can edit. Use lowercase emails.
+      allow write: if request.auth != null
+                   && request.auth.token.email in [
+                        "you@gmail.com",
+                        "sister@gmail.com"
+                      ];
+    }
+  }
+}

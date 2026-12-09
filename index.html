@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Christmas Plan</title>
+<meta name="description" content="Our family Christmas schedule for December 26–30: meals, outings and places to go.">
+<meta property="og:title" content="Family Christmas, Dec 26–30">
+<meta property="og:description" content="The schedule, meals and plans for the family visit.">
+<meta name="theme-color" content="#14432f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, cosy, organised — a host's handwritten-feeling itinerary
+   IDEA the printed itinerary card you'd pin on the fridge for visiting family
+   PICTURE the schedule itself: big hanging times, under a garland strip
+   COLOUR pine green field, snow-white card, cranberry accent, a touch of gold
+   TYPE DM Serif Display titles + Figtree body; LAYOUT one card column, day tabs, side panels stack on phones */
+:root{color-scheme:light dark;--bg:light-dark(#14432f,#0b1f17);--card:light-dark(#fffdf8,#14231d);--ink:light-dark(#1b211e,#eef2ee);--mute:light-dark(#5e6a63,#9fb0a6);--line:light-dark(#e4e1d8,#24382f);--red:light-dark(#c3223a,#ff6f82);--gold:#e6b84a;--snow:#f4f7f3;--chip:light-dark(#f1efe8,#1c3028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{color:var(--snow);padding:28px max(5vw,16px) 0;max-width:1240px;margin:auto}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:8px 0 0;color:#cfe0d6;max-width:60ch}
+.garland{display:block;width:100%;height:64px;margin-top:14px}
+</style>
+<header class="top">
+  <h1>Family Christmas, Dec 26–30</h1>
+  <p>Our plan for the visit. Everyone sees the same schedule; family editors sign in with Google to change times and add plans.</p>
+</header>
+<svg class="garland" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true">
+  <defs><radialGradient id="b"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="currentColor"/><stop offset="1" stop-color="currentColor"/></radialGradient></defs>
+  <path d="M0 8 Q150 58 300 8 Q450 58 600 8 Q750 58 900 8 Q1050 58 1200 8" fill="none" stroke="#0c2a1d" stroke-width="10" stroke-linecap="round"/>
+  <path d="M0 8 Q150 58 300 8 Q450 58 600 8 Q750 58 900 8 Q1050 58 1200 8" fill="none" stroke="#2e7a52" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <g id="bulbs"></g>
+</svg>
+
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 48px}
+.top{max-width:900px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 18px 40px #0004;padding:clamp(18px,3vw,30px)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.tab{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:8px 4px;min-height:52px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tab small{font-weight:400;opacity:.85;font-size:13px;white-space:nowrap}
+.daytitle{font-size:32px;margin-bottom:4px}
+.daysub{color:var(--mute);margin:0 0 14px}
+.ev{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.ev:first-child{border-top:0}
+.tm{font-family:"DM Serif Display",Georgia,serif;font-size:26px;line-height:1.1;white-space:nowrap;color:var(--red)}
+.tm i{font-style:normal;font-size:14px;margin-left:2px;color:var(--mute);font-family:Figtree,sans-serif}
+.ev h3{font-family:Figtree,sans-serif;font-weight:700;font-size:17px;line-height:1.3}
+.ev p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip)}
+.tag.meal{background:light-dark(#fbe3e6,#3a1a20)}.tag.outing{background:light-dark(#e1efe6,#18382a)}.tag.downtime{background:light-dark(#fbf1d6,#3a311a)}
+.mapbtn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;min-height:32px;font-size:14px;font-weight:600}
+.mapbtn svg{width:14px;height:14px;fill:var(--red)}
+.mapbtn[aria-expanded=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.map{grid-column:2/-1;margin-top:8px}
+.map iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:var(--chip)}
+.map a{display:inline-block;margin-top:6px;font-size:14px;color:var(--red);font-weight:600}
+.acts{display:flex;gap:4px}
+.ib{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:10px;font-size:18px}
+.ib:hover{background:var(--chip);color:var(--ink)}
+.empty{color:var(--mute);padding:20px 0}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr) auto}.tm{grid-column:1/-1;font-size:22px}.map{grid-column:1/-1}}
+</style>
+<main class="wrap" id="app">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.status{display:flex;gap:8px;align-items:center;margin:0;font-weight:600;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:#3fa36b}.dot.busy{background:var(--gold)}.dot.err{background:var(--red)}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+</style>
+<section class="card" aria-label="Schedule">
+  <div class="bar"><p class="status"><span class="dot" id="dot"></span><span id="stat">Connecting…</span></p>
+    <div class="tools"><button class="btn" id="lockBtn" type="button">Sign in to edit</button><button class="btn ghost" id="copy" type="button">Copy as text</button></div></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <h2 class="daytitle" id="dayTitle"></h2>
+  <p class="daysub" id="daySub"></p>
+  <div id="list"><p class="empty">Loading the plan…</p></div>
+
+<style>
+.form{margin-top:18px;padding-top:18px;border-top:2px dashed var(--line);display:grid;grid-template-columns:8.5em minmax(0,1fr) 9em;gap:10px}
+.form .half{grid-column:span 1}.form .wide{grid-column:2/-1}
+.form label{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.form input,.form select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .ttl,.form .wide{grid-column:1/-1}.form .ttl{order:-1}}
+</style>
+  <form class="form" id="form" autocomplete="off">
+    <div><label for="fTime">Time</label><input id="fTime" type="time" required></div>
+    <div class="ttl"><label for="fTitle">What's happening</label><input id="fTitle" required placeholder="e.g. Sledding at the park"></div>
+    <div><label for="fTag">Kind</label><select id="fTag"><option value="activity">Activity</option><option value="meal">Meal</option><option value="outing">Outing</option><option value="downtime">Downtime</option></select></div>
+    <div class="half" style="grid-column:1/2"><label for="fDay">Day</label><select id="fDay"></select></div>
+    <div class="wide"><label for="fPlace">Place, for the map (optional)</label><input id="fPlace" placeholder="e.g. Forest Park, St. Louis or a street address"></div>
+    <div style="grid-column:1/-1"><label for="fNote">Notes (who, what to bring)</label><input id="fNote" placeholder="Optional"></div>
+    <div class="row"><button class="btn" id="fSave" type="submit">Add to schedule</button><button class="btn ghost" id="fCancel" type="button" hidden>Cancel edit</button><button class="btn ghost" id="undo" type="button" hidden>Undo delete</button></div>
+  </form>
+  <p class="note" id="msg">Anyone with the link can view. Family editors sign in with Google, and changes show up for everyone right away.</p>
+</section>
+
+</main>
+
+<script>
+/* ── Firebase settings ─────────────────────────────────────────────
+   Paste your web app's config from Firebase console → Project settings → Your apps.
+   Leave apiKey empty to show plan.json read-only. */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyAJmVJdayQbf7_mjd9c8qhuRxFqReBMWwU",
+  authDomain:"christmas-3920e.firebaseapp.com",
+  projectId:"christmas-3920e",
+  storageBucket:"christmas-3920e.firebasestorage.app",
+  messagingSenderId:"651979862939",
+  appId:"1:651979862939:web:a0aa655e5bd669a0c3e73e"
+};
+const PLAN_DOC=['plans','christmas-2026'];
+</script>
+<script>
+{
+const FB_VER='10.14.1';
+const DAYS=[{id:'26',name:'Saturday',date:'December 26',sub:'Arrival day: settle in, eat, play'},{id:'27',name:'Sunday',date:'December 27',sub:'Slow morning and a family photo'},{id:'28',name:'Monday',date:'December 28',sub:'Day out together'},{id:'29',name:'Tuesday',date:'December 29',sub:'Easy day at home'},{id:'30',name:'Wednesday',date:'December 30',sub:'Last breakfast, pack up, goodbyes'}];
+const LBL={activity:'Activity',meal:'Meal',outing:'Outing',downtime:'Downtime'};
+const DKEY='xmas-day';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{let[h,m]=String(t).split(':').map(Number);if(isNaN(h))return esc(t);const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(m||0).padStart(2,'0')}<i>${ap}</i>`};
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+const norm=p=>({events:(p&&p.events||[]).map(e=>({place:'',note:'',tag:'activity',...e}))});
+
+let S={events:[]},user=null,editing=null,lastDel=null,openMap=null,timer=null,fb=null;
+let day=DAYS.some(d=>d.id===ls.get(DKEY))?ls.get(DKEY):'26';
+
+// garland
+const cols=['#c3223a','#e6b84a','#f4f7f3','#3fa36b'];
+$('bulbs').innerHTML=Array.from({length:24},(_,i)=>{const x=12.5+i*50,t=(x%300)/300,y=8+100*t*(1-t);return `<g color="${cols[i%4]}"><rect x="${x-3}" y="${y}" width="6" height="7" fill="#7a6a3a"/><ellipse cx="${x}" cy="${y+16}" rx="7" ry="10" fill="${cols[i%4]}"/><ellipse cx="${x-2}" cy="${y+12}" rx="2" ry="3" fill="#fff" opacity=".6"/></g>`}).join('');
+$('fDay').innerHTML=DAYS.map(d=>`<option value="${d.id}">${d.name} ${d.id}</option>`).join('');
+
+function status(kind,text){$('dot').className='dot '+kind;$('stat').textContent=text}
+function setMode(){
+  $('lockBtn').hidden=!fb;
+  $('lockBtn').textContent=user?'Sign out':'Sign in to edit';
+}
+
+function render(){
+  $('tabs').innerHTML=DAYS.map(d=>`<button class="tab" role="tab" data-d="${d.id}" aria-selected="${day===d.id}">${d.name.slice(0,3)}<small>Dec ${d.id}</small></button>`).join('');
+  const D=DAYS.find(d=>d.id===day);
+  $('dayTitle').textContent=`${D.name}, ${D.date}`;$('daySub').textContent=D.sub;
+  const ev=S.events.filter(e=>e.d===day).sort((a,b)=>a.t.localeCompare(b.t));
+  $('list').innerHTML=ev.length?ev.map(e=>{
+    const q=encodeURIComponent(e.place),open=openMap===e.id&&e.place;
+    return `<div class="ev"><div class="tm">${fmt(e.t)}</div><div><h3>${esc(e.title)}</h3>${e.note?`<p>${esc(e.note)}</p>`:''}${e.place?`<p>${esc(e.place)}</p>`:''}<div class="chips"><span class="tag ${esc(e.tag)}">${LBL[e.tag]||'Activity'}</span>${e.place?`<button class="mapbtn" data-map="${esc(e.id)}" aria-expanded="${!!open}">${PIN}${open?'Hide map':'Map'}</button>`:''}</div></div><div class="acts"><button class="ib" data-edit="${esc(e.id)}" aria-label="Edit ${esc(e.title)}">✎</button><button class="ib" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">✕</button></div>${open?`<div class="map"><iframe loading="lazy" title="Map of ${esc(e.place)}" src="https://maps.google.com/maps?q=${q}&z=14&output=embed"></iframe><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Open in Google Maps for directions</a></div>`:''}</div>`}).join(''):'<p class="empty">Nothing planned for this day yet.</p>';
+}
+
+async function loadLocal(){try{const r=await fetch('plan.json',{cache:'no-store'});if(r.ok){S=norm(await r.json());render()}}catch(e){}}
+
+// Any change: redraw now, write to Firestore shortly after (batched).
+function changed(){render();if(!fb){status('','Preview only: changes here are not saved');return}if(!user)return;status('busy','Saving…');clearTimeout(timer);timer=setTimeout(save,600)}
+async function save(){
+  try{await fb.setDoc(fb.ref,{...S,updatedBy:user.email||'',updatedAt:fb.serverTimestamp()});status('ok','Saved for everyone at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}
+  catch(e){status('err',e.code==='permission-denied'?`${user.email} isn't on the editors list yet.`:'Save failed. Check your connection.')}
+}
+
+async function startFirebase(){
+  if(!FIREBASE_CONFIG.apiKey){status('','View only: Firebase not set up yet');$('msg').textContent='Showing the plan from plan.json. Add your Firebase settings to index.html to save online (see README).';await loadLocal();setMode();return}
+  try{
+    const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A,F,U]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js'),import(base+'firebase-auth.js')]);
+    const app=A.initializeApp(FIREBASE_CONFIG),db=F.getFirestore(app),auth=U.getAuth(app);
+    fb={ref:F.doc(db,...PLAN_DOC),setDoc:F.setDoc,serverTimestamp:F.serverTimestamp,auth,U};
+    let seeded=false;
+    F.onSnapshot(fb.ref,async snap=>{
+      if(snap.exists()){
+        if(snap.metadata.hasPendingWrites)return;
+        S=norm(snap.data());render();
+        const u=snap.data().updatedBy;if(!user)status('ok','Live'+(u?` · last edit by ${u.split('@')[0]}`:''));
+      }else{
+        await loadLocal();
+        if(user&&!seeded){seeded=true;save()} else status('','Showing the starter plan');
+      }
+    },err=>{status('err','Could not reach the online plan');loadLocal()});
+    U.onAuthStateChanged(auth,u=>{
+      user=u;setMode();render();
+      if(u){status('ok',`Signed in as ${u.email}`);$('msg').textContent='Your changes save automatically and show up for everyone.'}
+      else $('msg').textContent='Anyone with the link can view. Family editors sign in with Google, and changes show up for everyone right away.';
+    });
+    setMode();
+  }catch(e){status('err','Could not connect to Firebase, so changes here will not be saved');await loadLocal();setMode()}
+}
+
+// Editing is open to everyone on screen; saving needs a signed-in editor.
+async function ensureEdit(){
+  if(!fb||user)return true;
+  try{const r=await fb.U.signInWithPopup(fb.auth,new fb.U.GoogleAuthProvider());user=r.user;setMode();return true}
+  catch(e){status('err',e.code==='auth/unauthorized-domain'?'Add this site to Firebase Auth → Authorized domains.':'Sign in with an editor account to save changes.');return false}
+}
+function resetForm(){editing=null;$('form').reset();$('fDay').value=day;$('fSave').textContent='Add to schedule';$('fCancel').hidden=true}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){day=b.dataset.d;ls.set(DKEY,day);openMap=null;if(!editing)$('fDay').value=day;render()}});
+$('list').addEventListener('click',async e=>{
+  const m=e.target.closest('[data-map]'),ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(m){const id=m.dataset.map;openMap=String(openMap)===id?null:S.events.find(x=>String(x.id)===id).id;render();return}
+  if(ed){const ev=S.events.find(x=>String(x.id)===ed.dataset.edit);editing=ev.id;$('fTime').value=ev.t;$('fTitle').value=ev.title;$('fTag').value=ev.tag;$('fDay').value=ev.d;$('fPlace').value=ev.place;$('fNote').value=ev.note;$('fSave').textContent='Save changes';$('fCancel').hidden=false;$('form').scrollIntoView({block:'nearest'});$('fTitle').focus()}
+  if(dl){if(!await ensureEdit())return;const i=S.events.findIndex(x=>String(x.id)===dl.dataset.del);lastDel=S.events.splice(i,1)[0];$('undo').hidden=false;if(editing===lastDel.id)resetForm();changed()}
+});
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v={t:$('fTime').value,title:$('fTitle').value.trim(),tag:$('fTag').value,d:$('fDay').value,place:$('fPlace').value.trim(),note:$('fNote').value.trim()};
+  if(!v.t||!v.title)return;
+  if(!await ensureEdit())return;
+  const ev=editing!=null&&S.events.find(x=>x.id===editing);
+  if(ev)Object.assign(ev,v);else S.events.push({id:Date.now(),...v});
+  day=v.d;ls.set(DKEY,day);resetForm();changed();
+});
+$('fCancel').addEventListener('click',resetForm);
+$('undo').addEventListener('click',async()=>{if(lastDel&&await ensureEdit()){S.events.push(lastDel);lastDel=null;$('undo').hidden=true;changed()}});
+
+$('lockBtn').addEventListener('click',async()=>{
+  if(!fb)return;
+  try{
+    if(user){await fb.U.signOut(fb.auth);resetForm()}
+    else await ensureEdit()
+  }catch(e){status('err',e.code==='auth/unauthorized-domain'?'Add this site to Firebase Auth → Authorized domains.':'Sign-in did not finish. Try again.')}
+});
+$('copy').addEventListener('click',async()=>{
+  const t12=t=>fmt(t).replace(/<\/?i>/g,'');
+  let out='FAMILY CHRISTMAS, DEC 26–30\n';
+  DAYS.forEach(D=>{out+=`\n${D.name}, ${D.date}\n`;S.events.filter(e=>e.d===D.id).sort((a,b)=>a.t.localeCompare(b.t)).forEach(e=>{out+=`  ${t12(e.t).padEnd(8)} ${e.title}${e.place?` @ ${e.place}`:''}${e.note?` (${e.note})`:''}\n`})});
+  out+=`\n${location.href.split('#')[0]}\n`;
+  try{await navigator.clipboard.writeText(out);$('msg').textContent='Copied. Paste it into a text or the family group chat.'}catch(err){$('msg').textContent='Copy was blocked here. Select the schedule and copy it manually.'}
+});
+
+$('fDay').value=day;render();setMode();startFirebase();
+}
+</script>
+
+</body>
+</html>

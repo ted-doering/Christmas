@@ -1,0 +1,193 @@
+{
+ "events": [
+  {
+   "id": 1,
+   "d": "26",
+   "t": "10:00",
+   "title": "Family arrives, coffee and cinnamon rolls",
+   "tag": "activity",
+   "note": "Clear the entryway for bags and coats",
+   "place": ""
+  },
+  {
+   "id": 2,
+   "d": "26",
+   "t": "12:30",
+   "title": "Christmas leftovers lunch",
+   "tag": "meal",
+   "note": "Ham sandwiches, salads, cookies",
+   "place": ""
+  },
+  {
+   "id": 3,
+   "d": "26",
+   "t": "14:00",
+   "title": "Winter walk or park visit",
+   "tag": "outing",
+   "note": "Hats and gloves by the door",
+   "place": ""
+  },
+  {
+   "id": 4,
+   "d": "26",
+   "t": "16:00",
+   "title": "Gift swap",
+   "tag": "activity",
+   "note": "White elephant, $25 limit",
+   "place": ""
+  },
+  {
+   "id": 5,
+   "d": "26",
+   "t": "18:30",
+   "title": "Dinner: chili and cornbread",
+   "tag": "meal",
+   "note": "Chili can simmer from 3pm",
+   "place": ""
+  },
+  {
+   "id": 6,
+   "d": "26",
+   "t": "20:00",
+   "title": "Board games and hot cocoa",
+   "tag": "downtime",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 7,
+   "d": "27",
+   "t": "08:30",
+   "title": "Pancake breakfast",
+   "tag": "meal",
+   "note": "Late risers welcome",
+   "place": ""
+  },
+  {
+   "id": 8,
+   "d": "27",
+   "t": "10:30",
+   "title": "Family photo by the tree",
+   "tag": "activity",
+   "note": "Matching sweaters optional",
+   "place": ""
+  },
+  {
+   "id": 9,
+   "d": "27",
+   "t": "11:00",
+   "title": "Movie or holiday lights drive",
+   "tag": "outing",
+   "note": "Vote at breakfast",
+   "place": ""
+  },
+  {
+   "id": 10,
+   "d": "27",
+   "t": "13:00",
+   "title": "Lunch: soup and grilled cheese",
+   "tag": "meal",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 11,
+   "d": "27",
+   "t": "18:00",
+   "title": "Dinner: lasagna and salad",
+   "tag": "meal",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 12,
+   "d": "28",
+   "t": "09:00",
+   "title": "Breakfast burritos",
+   "tag": "meal",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 13,
+   "d": "28",
+   "t": "10:30",
+   "title": "Day trip: museum, zoo lights or ice skating",
+   "tag": "outing",
+   "note": "Pick one the night before",
+   "place": ""
+  },
+  {
+   "id": 14,
+   "d": "28",
+   "t": "13:00",
+   "title": "Lunch out",
+   "tag": "meal",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 15,
+   "d": "28",
+   "t": "18:30",
+   "title": "Taco night",
+   "tag": "meal",
+   "note": "Everyone builds their own",
+   "place": ""
+  },
+  {
+   "id": 16,
+   "d": "29",
+   "t": "09:30",
+   "title": "Waffles and pajama morning",
+   "tag": "meal",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 17,
+   "d": "29",
+   "t": "13:00",
+   "title": "Puzzle, crafts or cookie decorating",
+   "tag": "activity",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 18,
+   "d": "29",
+   "t": "18:00",
+   "title": "Big farewell dinner",
+   "tag": "meal",
+   "note": "Roast or a favourite family recipe",
+   "place": ""
+  },
+  {
+   "id": 19,
+   "d": "29",
+   "t": "20:00",
+   "title": "Holiday movie night",
+   "tag": "downtime",
+   "note": "Popcorn bar",
+   "place": ""
+  },
+  {
+   "id": 20,
+   "d": "30",
+   "t": "08:30",
+   "title": "Last breakfast together",
+   "tag": "meal",
+   "note": "",
+   "place": ""
+  },
+  {
+   "id": 21,
+   "d": "30",
+   "t": "10:00",
+   "title": "Pack up and goodbyes",
+   "tag": "downtime",
+   "note": "Send leftovers home",
+   "place": ""
+  }
+ ]
+}
