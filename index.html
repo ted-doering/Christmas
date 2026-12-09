@@ -72,6 +72,19 @@ button{cursor:pointer}
 .map{grid-column:2/-1;margin-top:8px}
 .map iframe{display:block;width:100%;height:240px;border:0;border-radius:12px;background:var(--chip)}
 .map a{display:inline-block;margin-top:6px;font-size:14px;color:var(--red);font-weight:600}
+.host{font-size:14px;font-weight:600}
+.need{font-size:13px;font-weight:700;color:var(--red)}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--chip)}
+.menu h4{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:700}
+.menu ul{list-style:none;margin:0;padding:0;font-size:15px}
+.menu li{padding:3px 0;line-height:1.35}
+.menu li small{display:block;color:var(--mute);font-size:13px}
+.menu li.nd small{color:var(--red);font-weight:700}
+.signbtn{border:1.5px solid var(--red);background:transparent;color:var(--red);border-radius:999px;padding:2px 10px;min-height:30px;font-size:13px;font-weight:700;margin-top:3px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pick button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 10px;min-height:36px;font-size:13px;font-weight:600}
+.pick button.x{color:var(--mute)}
+@media(max-width:600px){.menu{grid-template-columns:minmax(0,1fr)}}
 .acts{display:flex;gap:4px}
 .ib{border:0;background:transparent;color:var(--mute);width:44px;height:44px;border-radius:10px;font-size:18px}
 .ib:hover{background:var(--chip);color:var(--ink)}
@@ -104,6 +117,15 @@ button{cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1}
 .btn{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.mealbox{grid-column:1/-1;border:1.5px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;background:var(--chip)}
+.menued{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mcol h4{margin:0 0 6px;font-size:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.mrow input,.mrow select{min-height:40px!important}
+.mrow select{grid-column:1/2}
+.mrow .ib{grid-row:1/3;grid-column:2;align-self:center}
+.additem{border:1.5px dashed var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:40px;width:100%;font-weight:600}
+@media(max-width:700px){.menued{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .ttl,.form .wide{grid-column:1/-1}.form .ttl{order:-1}}
 </style>
   <form class="form" id="form" autocomplete="off">
@@ -113,6 +135,10 @@ button{cursor:pointer}
     <div class="half" style="grid-column:1/2"><label for="fDay">Day</label><select id="fDay"></select></div>
     <div class="wide"><label for="fPlace">Place, for the map (optional)</label><input id="fPlace" placeholder="e.g. Forest Park, St. Louis or a street address"></div>
     <div style="grid-column:1/-1"><label for="fNote">Notes (who, what to bring)</label><input id="fNote" placeholder="Optional"></div>
+    <div class="mealbox" id="mealBox" hidden>
+      <div><label for="fHost">Who's in charge of this meal</label><select id="fHost"></select></div>
+      <div class="menued" id="menuEd"></div>
+    </div>
     <div class="row"><button class="btn" id="fSave" type="submit">Add to schedule</button><button class="btn ghost" id="fCancel" type="button" hidden>Cancel edit</button><button class="btn ghost" id="undo" type="button" hidden>Undo delete</button></div>
   </form>
   <p class="note" id="msg">Anyone with the link can view. Family editors sign in with Google, and changes show up for everyone right away.</p>
@@ -139,20 +165,25 @@ const PLAN_DOC=['plans','christmas-2026'];
 const FB_VER='10.14.1';
 const DAYS=[{id:'26',name:'Saturday',date:'December 26',sub:'Arrival day: settle in, eat, play'},{id:'27',name:'Sunday',date:'December 27',sub:'Slow morning and a family photo'},{id:'28',name:'Monday',date:'December 28',sub:'Day out together'},{id:'29',name:'Tuesday',date:'December 29',sub:'Easy day at home'},{id:'30',name:'Wednesday',date:'December 30',sub:'Last breakfast, pack up, goodbyes'}];
 const LBL={activity:'Activity',meal:'Meal',outing:'Outing',downtime:'Downtime'};
+const PEOPLE=['Ted & Chelsey','Matt & Deanna','Anna & Andrew','Pops & Grams'];
+const CATS=[['mains','Mains','main'],['sides','Sides','side'],['dessert','Dessert','dessert']];
+const emptyMenu=()=>({mains:[],sides:[],dessert:[]});
+const cleanMenu=m=>{const o=emptyMenu();for(const[k]of CATS)o[k]=((m&&m[k])||[]).filter(it=>it&&String(it.x||'').trim()).map(it=>({x:String(it.x).trim(),who:it.who||''}));return o};
 const DKEY='xmas-day';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{let[h,m]=String(t).split(':').map(Number);if(isNaN(h))return esc(t);const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(m||0).padStart(2,'0')}<i>${ap}</i>`};
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
-const norm=p=>({events:(p&&p.events||[]).map(e=>({place:'',note:'',tag:'activity',...e}))});
+const norm=p=>({events:(p&&p.events||[]).map(e=>({place:'',note:'',tag:'activity',host:'',...e,menu:cleanMenu(e.menu)}))});
 
-let S={events:[]},user=null,editing=null,lastDel=null,openMap=null,timer=null,fb=null;
+let S={events:[]},draft=emptyMenu(),signup=null,user=null,editing=null,lastDel=null,openMap=null,timer=null,fb=null;
 let day=DAYS.some(d=>d.id===ls.get(DKEY))?ls.get(DKEY):'26';
 
 // garland
 const cols=['#c3223a','#e6b84a','#f4f7f3','#3fa36b'];
 $('bulbs').innerHTML=Array.from({length:24},(_,i)=>{const x=12.5+i*50,t=(x%300)/300,y=8+100*t*(1-t);return `<g color="${cols[i%4]}"><rect x="${x-3}" y="${y}" width="6" height="7" fill="#7a6a3a"/><ellipse cx="${x}" cy="${y+16}" rx="7" ry="10" fill="${cols[i%4]}"/><ellipse cx="${x-2}" cy="${y+12}" rx="2" ry="3" fill="#fff" opacity=".6"/></g>`}).join('');
+$('fHost').innerHTML='<option value="">Not decided yet</option>'+PEOPLE.map(p=>`<option>${esc(p)}</option>`).join('');
 $('fDay').innerHTML=DAYS.map(d=>`<option value="${d.id}">${d.name} ${d.id}</option>`).join('');
 
 function status(kind,text){$('dot').className='dot '+kind;$('stat').textContent=text}
@@ -161,6 +192,17 @@ function setMode(){
   $('lockBtn').textContent=user?'Sign out':'Sign in to edit';
 }
 
+const needCount=e=>CATS.reduce((n,[k])=>n+e.menu[k].filter(it=>!it.who).length,0);
+function menuHTML(e){
+  if(!CATS.some(([k])=>e.menu[k].length))return '';
+  return `<div class="menu">${CATS.map(([k,lab])=>`<div><h4>${lab}</h4>${e.menu[k].length?`<ul>${e.menu[k].map((it,i)=>{
+    const key=`${e.id}|${k}|${i}`,open=signup===key;
+    return `<li class="${it.who?'':'nd'}">${esc(it.x)}<small>${it.who?esc(it.who):'Needed'}</small>${it.who?'':open?`<div class="pick" role="group" aria-label="Who is bringing ${esc(it.x)}?">${PEOPLE.map(p=>`<button type="button" data-pick="${esc(p)}" data-key="${esc(key)}">${esc(p)}</button>`).join('')}<button type="button" class="x" data-pickx>Cancel</button></div>`:`<button type="button" class="signbtn" data-sign="${esc(key)}">Sign up</button>`}</li>`}).join('')}</ul>`:'<ul><li><small>Nothing yet</small></li></ul>'}</div>`).join('')}</div>`;
+}
+function renderMenuEd(){
+  $('menuEd').innerHTML=CATS.map(([k,lab,one])=>`<div class="mcol"><h4>${lab}</h4>${draft[k].map((it,i)=>`<div class="mrow"><input aria-label="${lab} item" data-c="${k}" data-i="${i}" data-f="x" value="${esc(it.x)}" placeholder="e.g. ${k==='mains'?'Ham':k==='sides'?'Green beans':'Pecan pie'}"><select aria-label="Who is bringing it" data-c="${k}" data-i="${i}" data-f="who"><option value="">Needed</option>${PEOPLE.map(p=>`<option ${it.who===p?'selected':''}>${esc(p)}</option>`).join('')}</select><button type="button" class="ib" data-rmi="${k}|${i}" aria-label="Remove item">✕</button></div>`).join('')}<button type="button" class="additem" data-addi="${k}">+ Add ${one}</button></div>`).join('');
+}
+function syncMealBox(){$('mealBox').hidden=$('fTag').value!=='meal'}
 function render(){
   $('tabs').innerHTML=DAYS.map(d=>`<button class="tab" role="tab" data-d="${d.id}" aria-selected="${day===d.id}">${d.name.slice(0,3)}<small>Dec ${d.id}</small></button>`).join('');
   const D=DAYS.find(d=>d.id===day);
@@ -168,7 +210,7 @@ function render(){
   const ev=S.events.filter(e=>e.d===day).sort((a,b)=>a.t.localeCompare(b.t));
   $('list').innerHTML=ev.length?ev.map(e=>{
     const q=encodeURIComponent(e.place),open=openMap===e.id&&e.place;
-    return `<div class="ev"><div class="tm">${fmt(e.t)}</div><div><h3>${esc(e.title)}</h3>${e.note?`<p>${esc(e.note)}</p>`:''}${e.place?`<p>${esc(e.place)}</p>`:''}<div class="chips"><span class="tag ${esc(e.tag)}">${LBL[e.tag]||'Activity'}</span>${e.place?`<button class="mapbtn" data-map="${esc(e.id)}" aria-expanded="${!!open}">${PIN}${open?'Hide map':'Map'}</button>`:''}</div></div><div class="acts"><button class="ib" data-edit="${esc(e.id)}" aria-label="Edit ${esc(e.title)}">✎</button><button class="ib" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">✕</button></div>${open?`<div class="map"><iframe loading="lazy" title="Map of ${esc(e.place)}" src="https://maps.google.com/maps?q=${q}&z=14&output=embed"></iframe><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Open in Google Maps for directions</a></div>`:''}</div>`}).join(''):'<p class="empty">Nothing planned for this day yet.</p>';
+    return `<div class="ev"><div class="tm">${fmt(e.t)}</div><div><h3>${esc(e.title)}</h3>${e.note?`<p>${esc(e.note)}</p>`:''}${e.place?`<p>${esc(e.place)}</p>`:''}<div class="chips"><span class="tag ${esc(e.tag)}">${LBL[e.tag]||'Activity'}</span>${e.place?`<button class="mapbtn" data-map="${esc(e.id)}" aria-expanded="${!!open}">${PIN}${open?'Hide map':'Map'}</button>`:''}${e.tag==='meal'&&e.host?`<span class="host">In charge: ${esc(e.host)}</span>`:''}${e.tag==='meal'&&needCount(e)?`<span class="need">${needCount(e)} still needed</span>`:''}</div>${e.tag==='meal'?menuHTML(e):''}</div><div class="acts"><button class="ib" data-edit="${esc(e.id)}" aria-label="Edit ${esc(e.title)}">✎</button><button class="ib" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">✕</button></div>${open?`<div class="map"><iframe loading="lazy" title="Map of ${esc(e.place)}" src="https://maps.google.com/maps?q=${q}&z=14&output=embed"></iframe><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Open in Google Maps for directions</a></div>`:''}</div>`}).join(''):'<p class="empty">Nothing planned for this day yet.</p>';
 }
 
 async function loadLocal(){try{const r=await fetch('plan.json',{cache:'no-store'});if(r.ok){S=norm(await r.json());render()}}catch(e){}}
@@ -198,6 +240,7 @@ async function startFirebase(){
         if(user&&!seeded){seeded=true;save()} else status('','Showing the starter plan');
       }
     },err=>{status('err','Could not reach the online plan');loadLocal()});
+    U.getRedirectResult(auth).catch(authError);
     U.onAuthStateChanged(auth,u=>{
       user=u;setMode();render();
       if(u){status('ok',`Signed in as ${u.email}`);$('msg').textContent='Your changes save automatically and show up for everyone.'}
@@ -211,20 +254,47 @@ async function startFirebase(){
 async function ensureEdit(){
   if(!fb||user)return true;
   try{const r=await fb.U.signInWithPopup(fb.auth,new fb.U.GoogleAuthProvider());user=r.user;setMode();return true}
-  catch(e){status('err',e.code==='auth/unauthorized-domain'?'Add this site to Firebase Auth → Authorized domains.':'Sign in with an editor account to save changes.');return false}
+  catch(e){
+    if(e.code==='auth/popup-blocked'){status('busy','Opening Google sign-in…');await fb.U.signInWithRedirect(fb.auth,new fb.U.GoogleAuthProvider());return false}
+    authError(e);return false}
 }
-function resetForm(){editing=null;$('form').reset();$('fDay').value=day;$('fSave').textContent='Add to schedule';$('fCancel').hidden=true}
+// Plain-language reasons for the usual Firebase sign-in failures.
+function authError(e){
+  const c=e&&e.code||'';
+  const why={
+    'auth/unauthorized-domain':`Firebase doesn't recognise this site yet. In Firebase → Authentication → Settings → Authorized domains, add: ${location.hostname}`,
+    'auth/operation-not-allowed':'Google sign-in is turned off. In Firebase → Authentication → Sign-in method, enable Google and save.',
+    'auth/configuration-not-found':'Authentication isn\'t set up yet. In Firebase → Authentication, click Get started, then enable Google.',
+    'auth/popup-closed-by-user':'The sign-in window closed before finishing. Try again.',
+    'auth/cancelled-popup-request':'The sign-in window closed before finishing. Try again.',
+    'auth/network-request-failed':'Could not reach Google. Check your connection and try again.',
+    'auth/invalid-api-key':'The Firebase apiKey in index.html is not right.',
+  }[c];
+  status('err','Sign-in failed');
+  $('msg').textContent=(why||'Sign-in did not finish.')+(c?` (code: ${c})`:'');
+
+}
+function resetForm(){editing=null;$('form').reset();draft=emptyMenu();renderMenuEd();syncMealBox();$('fDay').value=day;$('fSave').textContent='Add to schedule';$('fCancel').hidden=true}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){day=b.dataset.d;ls.set(DKEY,day);openMap=null;if(!editing)$('fDay').value=day;render()}});
 $('list').addEventListener('click',async e=>{
+  const sg=e.target.closest('[data-sign]'),pk=e.target.closest('[data-pick]');
+  if(sg){signup=sg.dataset.sign;render();return}
+  if(e.target.closest('[data-pickx]')){signup=null;render();return}
+  if(pk){
+    if(!await ensureEdit())return;
+    const[id,k,i]=pk.dataset.key.split('|'),ev=S.events.find(x=>String(x.id)===id),it=ev&&ev.menu[k][+i];
+    if(it&&!it.who){it.who=pk.dataset.pick;signup=null;changed();status('ok',`Thanks! ${it.x}: ${it.who}`)}
+    return}
   const m=e.target.closest('[data-map]'),ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
   if(m){const id=m.dataset.map;openMap=String(openMap)===id?null:S.events.find(x=>String(x.id)===id).id;render();return}
-  if(ed){const ev=S.events.find(x=>String(x.id)===ed.dataset.edit);editing=ev.id;$('fTime').value=ev.t;$('fTitle').value=ev.title;$('fTag').value=ev.tag;$('fDay').value=ev.d;$('fPlace').value=ev.place;$('fNote').value=ev.note;$('fSave').textContent='Save changes';$('fCancel').hidden=false;$('form').scrollIntoView({block:'nearest'});$('fTitle').focus()}
+  if(ed){const ev=S.events.find(x=>String(x.id)===ed.dataset.edit);editing=ev.id;$('fTime').value=ev.t;$('fTitle').value=ev.title;$('fTag').value=ev.tag;$('fDay').value=ev.d;$('fPlace').value=ev.place;$('fNote').value=ev.note;$('fHost').value=ev.host||'';draft=cleanMenu(ev.menu);renderMenuEd();syncMealBox();$('fSave').textContent='Save changes';$('fCancel').hidden=false;$('form').scrollIntoView({block:'nearest'});$('fTitle').focus()}
   if(dl){if(!await ensureEdit())return;const i=S.events.findIndex(x=>String(x.id)===dl.dataset.del);lastDel=S.events.splice(i,1)[0];$('undo').hidden=false;if(editing===lastDel.id)resetForm();changed()}
 });
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const v={t:$('fTime').value,title:$('fTitle').value.trim(),tag:$('fTag').value,d:$('fDay').value,place:$('fPlace').value.trim(),note:$('fNote').value.trim()};
+  const meal=v.tag==='meal';v.host=meal?$('fHost').value:'';v.menu=meal?cleanMenu(draft):emptyMenu();
   if(!v.t||!v.title)return;
   if(!await ensureEdit())return;
   const ev=editing!=null&&S.events.find(x=>x.id===editing);
@@ -232,6 +302,13 @@ $('form').addEventListener('submit',async e=>{
   day=v.d;ls.set(DKEY,day);resetForm();changed();
 });
 $('fCancel').addEventListener('click',resetForm);
+$('fTag').addEventListener('change',syncMealBox);
+$('menuEd').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)draft[e.target.dataset.c][+e.target.dataset.i][f]=e.target.value});
+$('menuEd').addEventListener('click',e=>{
+  const a=e.target.closest('[data-addi]'),r=e.target.closest('[data-rmi]');
+  if(a){const k=a.dataset.addi;draft[k].push({x:'',who:''});renderMenuEd();const ins=$('menuEd').querySelectorAll(`input[data-c="${k}"]`);ins[ins.length-1].focus()}
+  if(r){const[k,i]=r.dataset.rmi.split('|');draft[k].splice(+i,1);renderMenuEd()}
+});
 $('undo').addEventListener('click',async()=>{if(lastDel&&await ensureEdit()){S.events.push(lastDel);lastDel=null;$('undo').hidden=true;changed()}});
 
 $('lockBtn').addEventListener('click',async()=>{
@@ -244,12 +321,12 @@ $('lockBtn').addEventListener('click',async()=>{
 $('copy').addEventListener('click',async()=>{
   const t12=t=>fmt(t).replace(/<\/?i>/g,'');
   let out='FAMILY CHRISTMAS, DEC 26–30\n';
-  DAYS.forEach(D=>{out+=`\n${D.name}, ${D.date}\n`;S.events.filter(e=>e.d===D.id).sort((a,b)=>a.t.localeCompare(b.t)).forEach(e=>{out+=`  ${t12(e.t).padEnd(8)} ${e.title}${e.place?` @ ${e.place}`:''}${e.note?` (${e.note})`:''}\n`})});
+  DAYS.forEach(D=>{out+=`\n${D.name}, ${D.date}\n`;S.events.filter(e=>e.d===D.id).sort((a,b)=>a.t.localeCompare(b.t)).forEach(e=>{out+=`  ${t12(e.t).padEnd(8)} ${e.title}${e.place?` @ ${e.place}`:''}${e.note?` (${e.note})`:''}\n`;if(e.tag==='meal'){if(e.host)out+=`           In charge: ${e.host}\n`;CATS.forEach(([k,lab])=>{if(e.menu[k].length)out+=`           ${lab}: ${e.menu[k].map(it=>`${it.x} (${it.who||'NEEDED'})`).join(', ')}\n`})}})});
   out+=`\n${location.href.split('#')[0]}\n`;
   try{await navigator.clipboard.writeText(out);$('msg').textContent='Copied. Paste it into a text or the family group chat.'}catch(err){$('msg').textContent='Copy was blocked here. Select the schedule and copy it manually.'}
 });
 
-$('fDay').value=day;render();setMode();startFirebase();
+$('fDay').value=day;renderMenuEd();render();setMode();startFirebase();
 }
 </script>
 
