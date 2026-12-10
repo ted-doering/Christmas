@@ -100,10 +100,28 @@ button{cursor:pointer}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
 .dot.ok{background:#3fa36b}.dot.busy{background:var(--gold)}.dot.err{background:var(--red)}
 .note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.opensum{margin:-4px 0 16px;padding:10px 14px;border-radius:12px;background:light-dark(#fbe3e6,#3a1a20);color:var(--ink);font-weight:600;font-size:15px}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:5px;vertical-align:1px}
+.tab[aria-selected=true] .tdot{background:#fff}
+.ev .pick{margin-top:8px}
+.ev>div>.signbtn{margin-top:8px}
+/* PDF / print copy: fixed light colours so it prints the same in any theme */
+.pdfroot{width:750px;background:#fff;color:#1b211e;font:16px/1.55 Figtree,system-ui,sans-serif;color-scheme:light;--card:#fffdf8;--ink:#1b211e;--mute:#5e6a63;--line:#e4e1d8;--red:#c3223a;--chip:#f1efe8}
+.pdfroot .pday{background:#fffdf8;border-radius:18px;overflow:hidden;border:1px solid #e4e1d8}
+.pdfroot .pband{background:#14432f;color:#f4f7f3;padding:22px 30px 0}
+.pdfroot .pband h1{font-size:30px}
+.pdfroot .pband svg{display:block;width:100%;height:44px;margin-top:6px}
+.pdfroot .pbody{padding:18px 30px 22px}
+.pdfroot .tag.meal{background:#fbe3e6}.pdfroot .tag.outing{background:#e1efe6}.pdfroot .tag.downtime{background:#fbf1d6}
+.pdfroot .ev{grid-template-columns:6.2em minmax(0,1fr)}.pdfroot .tm{grid-column:auto;font-size:26px}
+.pdfroot .menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pdfroot .pfoot{margin:12px 0 0;font-size:12px;color:#5e6a63}
+@media print{body>*:not(.printhold){display:none!important}.printhold{position:static!important}body{background:#fff}.pdfroot .pday{break-after:page}@page{margin:10mm}}
 </style>
 <section class="card" aria-label="Schedule">
   <div class="bar"><p class="status"><span class="dot" id="dot"></span><span id="stat">Connecting…</span></p>
-    <div class="tools"><button class="btn" id="lockBtn" type="button">Sign in to edit</button><button class="btn ghost" id="copy" type="button">Copy as text</button></div></div>
+    <div class="tools"><button class="btn" id="lockBtn" type="button">Sign in to edit</button><button class="btn ghost" id="pdf" type="button">Download PDF</button><button class="btn ghost" id="copy" type="button">Copy as text</button></div></div>
+  <p class="opensum" id="openSum" hidden></p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <h2 class="daytitle" id="dayTitle"></h2>
   <p class="daysub" id="daySub"></p>
@@ -193,24 +211,35 @@ function setMode(){
 }
 
 const needCount=e=>CATS.reduce((n,[k])=>n+e.menu[k].filter(it=>!it.who).length,0);
-function menuHTML(e){
+const isOpen=e=>e.tag==='meal'&&(!e.host||needCount(e)>0);
+const picker=(key,label)=>`<div class="pick" role="group" aria-label="${esc(label)}">${PEOPLE.map(p=>`<button type="button" data-pick="${esc(p)}" data-key="${esc(key)}">${esc(p)}</button>`).join('')}<button type="button" class="x" data-pickx>Cancel</button></div>`;
+function menuHTML(e,pr){
   if(!CATS.some(([k])=>e.menu[k].length))return '';
   return `<div class="menu">${CATS.map(([k,lab])=>`<div><h4>${lab}</h4>${e.menu[k].length?`<ul>${e.menu[k].map((it,i)=>{
-    const key=`${e.id}|${k}|${i}`,open=signup===key;
-    return `<li class="${it.who?'':'nd'}">${esc(it.x)}<small>${it.who?esc(it.who):'Needed'}</small>${it.who?'':open?`<div class="pick" role="group" aria-label="Who is bringing ${esc(it.x)}?">${PEOPLE.map(p=>`<button type="button" data-pick="${esc(p)}" data-key="${esc(key)}">${esc(p)}</button>`).join('')}<button type="button" class="x" data-pickx>Cancel</button></div>`:`<button type="button" class="signbtn" data-sign="${esc(key)}">Sign up</button>`}</li>`}).join('')}</ul>`:'<ul><li><small>Nothing yet</small></li></ul>'}</div>`).join('')}</div>`;
+    const key=`${e.id}|${k}|${i}`;
+    return `<li class="${it.who?'':'nd'}">${esc(it.x)}<small>${it.who?esc(it.who):'Needed'}</small>${it.who||pr?'':signup===key?picker(key,`Who is bringing ${it.x}?`):`<button type="button" class="signbtn" data-sign="${esc(key)}">Sign up</button>`}</li>`}).join('')}</ul>`:'<ul><li><small>Nothing yet</small></li></ul>'}</div>`).join('')}</div>`;
 }
+// One event row. pr=true gives the static version used in the PDF.
+function evHTML(e,pr){
+  const q=encodeURIComponent(e.place),open=!pr&&openMap===e.id&&e.place,meal=e.tag==='meal',hk=`${e.id}|host`;
+  const hostBit=!meal?'':e.host?`<span class="host">In charge: ${esc(e.host)}</span>`:`<span class="need">Needs someone in charge</span>`;
+  const hostSign=meal&&!e.host&&!pr?(signup===hk?picker(hk,`Who will take charge of ${e.title}?`):`<button type="button" class="signbtn" data-sign="${esc(hk)}">Sign up to take charge</button>`):'';
+  return `<div class="ev"><div class="tm">${fmt(e.t)}</div><div><h3>${esc(e.title)}</h3>${e.note?`<p>${esc(e.note)}</p>`:''}${e.place?`<p>${esc(e.place)}</p>`:''}<div class="chips"><span class="tag ${esc(e.tag)}">${LBL[e.tag]||'Activity'}</span>${e.place&&!pr?`<button class="mapbtn" data-map="${esc(e.id)}" aria-expanded="${!!open}">${PIN}${open?'Hide map':'Map'}</button>`:''}${hostBit}${meal&&needCount(e)?`<span class="need">${needCount(e)} still needed</span>`:''}</div>${hostSign}${meal?menuHTML(e,pr):''}</div>${pr?'':`<div class="acts"><button class="ib" data-edit="${esc(e.id)}" aria-label="Edit ${esc(e.title)}">✎</button><button class="ib" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">✕</button></div>`}${open?`<div class="map"><iframe loading="lazy" title="Map of ${esc(e.place)}" src="https://maps.google.com/maps?q=${q}&z=14&output=embed"></iframe><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Open in Google Maps for directions</a></div>`:''}</div>`;
+}
+const dayEvents=id=>S.events.filter(e=>e.d===id).sort((a,b)=>a.t.localeCompare(b.t));
 function renderMenuEd(){
   $('menuEd').innerHTML=CATS.map(([k,lab,one])=>`<div class="mcol"><h4>${lab}</h4>${draft[k].map((it,i)=>`<div class="mrow"><input aria-label="${lab} item" data-c="${k}" data-i="${i}" data-f="x" value="${esc(it.x)}" placeholder="e.g. ${k==='mains'?'Ham':k==='sides'?'Green beans':'Pecan pie'}"><select aria-label="Who is bringing it" data-c="${k}" data-i="${i}" data-f="who"><option value="">Needed</option>${PEOPLE.map(p=>`<option ${it.who===p?'selected':''}>${esc(p)}</option>`).join('')}</select><button type="button" class="ib" data-rmi="${k}|${i}" aria-label="Remove item">✕</button></div>`).join('')}<button type="button" class="additem" data-addi="${k}">+ Add ${one}</button></div>`).join('');
 }
 function syncMealBox(){$('mealBox').hidden=$('fTag').value!=='meal'}
 function render(){
-  $('tabs').innerHTML=DAYS.map(d=>`<button class="tab" role="tab" data-d="${d.id}" aria-selected="${day===d.id}">${d.name.slice(0,3)}<small>Dec ${d.id}</small></button>`).join('');
+  $('tabs').innerHTML=DAYS.map(d=>{const o=dayEvents(d.id).some(isOpen);return `<button class="tab" role="tab" data-d="${d.id}" aria-selected="${day===d.id}">${d.name.slice(0,3)}<small>Dec ${d.id}${o?'<b class="tdot" title="Still needs sign-ups"></b>':''}</small></button>`}).join('');
+  const meals=S.events.filter(e=>e.tag==='meal'),noHost=meals.filter(e=>!e.host).length,dishes=meals.reduce((n,e)=>n+needCount(e),0);
+  const parts=[noHost&&`${noHost} ${noHost===1?'meal needs':'meals need'} someone in charge`,dishes&&`${dishes} ${dishes===1?'dish':'dishes'} needed`].filter(Boolean);
+  $('openSum').hidden=!parts.length;$('openSum').textContent=parts.length?`Still open: ${parts.join(' · ')}. Days with a red dot need sign-ups.`:'';
   const D=DAYS.find(d=>d.id===day);
   $('dayTitle').textContent=`${D.name}, ${D.date}`;$('daySub').textContent=D.sub;
-  const ev=S.events.filter(e=>e.d===day).sort((a,b)=>a.t.localeCompare(b.t));
-  $('list').innerHTML=ev.length?ev.map(e=>{
-    const q=encodeURIComponent(e.place),open=openMap===e.id&&e.place;
-    return `<div class="ev"><div class="tm">${fmt(e.t)}</div><div><h3>${esc(e.title)}</h3>${e.note?`<p>${esc(e.note)}</p>`:''}${e.place?`<p>${esc(e.place)}</p>`:''}<div class="chips"><span class="tag ${esc(e.tag)}">${LBL[e.tag]||'Activity'}</span>${e.place?`<button class="mapbtn" data-map="${esc(e.id)}" aria-expanded="${!!open}">${PIN}${open?'Hide map':'Map'}</button>`:''}${e.tag==='meal'&&e.host?`<span class="host">In charge: ${esc(e.host)}</span>`:''}${e.tag==='meal'&&needCount(e)?`<span class="need">${needCount(e)} still needed</span>`:''}</div>${e.tag==='meal'?menuHTML(e):''}</div><div class="acts"><button class="ib" data-edit="${esc(e.id)}" aria-label="Edit ${esc(e.title)}">✎</button><button class="ib" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.title)}">✕</button></div>${open?`<div class="map"><iframe loading="lazy" title="Map of ${esc(e.place)}" src="https://maps.google.com/maps?q=${q}&z=14&output=embed"></iframe><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Open in Google Maps for directions</a></div>`:''}</div>`}).join(''):'<p class="empty">Nothing planned for this day yet.</p>';
+  const ev=dayEvents(day);
+  $('list').innerHTML=ev.length?ev.map(e=>evHTML(e,false)).join(''):'<p class="empty">Nothing planned for this day yet.</p>';
 }
 
 async function loadLocal(){try{const r=await fetch('plan.json',{cache:'no-store'});if(r.ok){S=norm(await r.json());render()}}catch(e){}}
@@ -283,7 +312,9 @@ $('list').addEventListener('click',async e=>{
   if(e.target.closest('[data-pickx]')){signup=null;render();return}
   if(pk){
     if(!await ensureEdit())return;
-    const[id,k,i]=pk.dataset.key.split('|'),ev=S.events.find(x=>String(x.id)===id),it=ev&&ev.menu[k][+i];
+    const[id,k,i]=pk.dataset.key.split('|'),ev=S.events.find(x=>String(x.id)===id);
+    if(ev&&k==='host'){if(!ev.host){ev.host=pk.dataset.pick;signup=null;changed();status('ok',`Thanks! ${ev.host} ${ev.host.includes('&')?'are':'is'} in charge of ${ev.title}`)}return}
+    const it=ev&&ev.menu[k][+i];
     if(it&&!it.who){it.who=pk.dataset.pick;signup=null;changed();status('ok',`Thanks! ${it.x}: ${it.who}`)}
     return}
   const m=e.target.closest('[data-map]'),ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
@@ -318,10 +349,35 @@ $('lockBtn').addEventListener('click',async()=>{
     else await ensureEdit()
   }catch(e){status('err',e.code==='auth/unauthorized-domain'?'Add this site to Firebase Auth → Authorized domains.':'Sign-in did not finish. Try again.')}
 });
+// ── PDF: every day, laid out like the site, one page per day.
+const PDF_LIB='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.append(t)});
+function pdfMarkup(){
+  const lights=document.querySelector('.garland').outerHTML.replace('class="garland"','width="720" height="44"');
+  const stamp=new Date().toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  return DAYS.map((D,i)=>{const ev=dayEvents(D.id);return `<section class="pday${i?' pbreak':''}"><div class="pband"><h1>Family Christmas, Dec 26–30</h1>${lights}</div><div class="pbody"><h2 class="daytitle">${D.name}, ${D.date}</h2><p class="daysub">${esc(D.sub)}</p>${ev.length?ev.map(e=>evHTML(e,true)).join(''):'<p class="empty">Nothing planned for this day yet.</p>'}<p class="pfoot">Printed ${esc(stamp)} · ${esc(location.href.split('#')[0])}</p></div></section>`}).join('');
+}
+$('pdf').addEventListener('click',async()=>{
+  const btn=$('pdf');if(btn.disabled)return;btn.disabled=true;btn.textContent='Preparing PDF…';
+  const hold=document.createElement('div');hold.style.cssText='position:absolute;left:0;top:0;z-index:-1;opacity:0;pointer-events:none';
+  const root=document.createElement('div');root.className='pdfroot';root.innerHTML=pdfMarkup();hold.append(root);document.body.append(hold);
+  try{
+    if(!window.html2pdf)await loadScript(PDF_LIB);
+    try{await document.fonts.ready}catch(e){}
+    await window.html2pdf().set({margin:[8,8,8,8],filename:'Family Christmas Plan.pdf',image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},pagebreak:{mode:['css'],before:'.pbreak',avoid:['.ev']}}).from(root).save();
+    hold.remove();$('msg').textContent='PDF downloaded.';
+  }catch(err){
+    // Fallback: the browser's print dialog, then "Save as PDF".
+    hold.className='printhold';hold.style.cssText='';
+    const done=()=>{hold.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+    try{window.print();$('msg').textContent='Choose "Save as PDF" in the print window.'}catch(e){done();$('msg').textContent='PDF download is not available here. It works on the live site.'}
+  }
+  btn.disabled=false;btn.textContent='Download PDF';
+});
 $('copy').addEventListener('click',async()=>{
   const t12=t=>fmt(t).replace(/<\/?i>/g,'');
   let out='FAMILY CHRISTMAS, DEC 26–30\n';
-  DAYS.forEach(D=>{out+=`\n${D.name}, ${D.date}\n`;S.events.filter(e=>e.d===D.id).sort((a,b)=>a.t.localeCompare(b.t)).forEach(e=>{out+=`  ${t12(e.t).padEnd(8)} ${e.title}${e.place?` @ ${e.place}`:''}${e.note?` (${e.note})`:''}\n`;if(e.tag==='meal'){if(e.host)out+=`           In charge: ${e.host}\n`;CATS.forEach(([k,lab])=>{if(e.menu[k].length)out+=`           ${lab}: ${e.menu[k].map(it=>`${it.x} (${it.who||'NEEDED'})`).join(', ')}\n`})}})});
+  DAYS.forEach(D=>{out+=`\n${D.name}, ${D.date}\n`;S.events.filter(e=>e.d===D.id).sort((a,b)=>a.t.localeCompare(b.t)).forEach(e=>{out+=`  ${t12(e.t).padEnd(8)} ${e.title}${e.place?` @ ${e.place}`:''}${e.note?` (${e.note})`:''}\n`;if(e.tag==='meal'){out+=`           In charge: ${e.host||'NEEDS SOMEONE'}\n`;CATS.forEach(([k,lab])=>{if(e.menu[k].length)out+=`           ${lab}: ${e.menu[k].map(it=>`${it.x} (${it.who||'NEEDED'})`).join(', ')}\n`})}})});
   out+=`\n${location.href.split('#')[0]}\n`;
   try{await navigator.clipboard.writeText(out);$('msg').textContent='Copied. Paste it into a text or the family group chat.'}catch(err){$('msg').textContent='Copy was blocked here. Select the schedule and copy it manually.'}
 });
