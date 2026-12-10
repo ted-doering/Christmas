@@ -184,6 +184,7 @@ const FB_VER='10.14.1';
 const DAYS=[{id:'26',name:'Saturday',date:'December 26',sub:'Arrival day: settle in, eat, play'},{id:'27',name:'Sunday',date:'December 27',sub:'Slow morning and a family photo'},{id:'28',name:'Monday',date:'December 28',sub:'Day out together'},{id:'29',name:'Tuesday',date:'December 29',sub:'Easy day at home'},{id:'30',name:'Wednesday',date:'December 30',sub:'Last breakfast, pack up, goodbyes'}];
 const LBL={activity:'Activity',meal:'Meal',outing:'Outing',downtime:'Downtime'};
 const PEOPLE=['Ted & Chelsey','Matt & Deanna','Anna & Andrew','Pops & Grams'];
+const HOSTS=[...PEOPLE,'Everyone'];
 const CATS=[['mains','Mains','main'],['sides','Sides','side'],['dessert','Dessert','dessert']];
 const emptyMenu=()=>({mains:[],sides:[],dessert:[]});
 const cleanMenu=m=>{const o=emptyMenu();for(const[k]of CATS)o[k]=((m&&m[k])||[]).filter(it=>it&&String(it.x||'').trim()).map(it=>({x:String(it.x).trim(),who:it.who||''}));return o};
@@ -201,7 +202,7 @@ let day=DAYS.some(d=>d.id===ls.get(DKEY))?ls.get(DKEY):'26';
 // garland
 const cols=['#c3223a','#e6b84a','#f4f7f3','#3fa36b'];
 $('bulbs').innerHTML=Array.from({length:24},(_,i)=>{const x=12.5+i*50,t=(x%300)/300,y=8+100*t*(1-t);return `<g color="${cols[i%4]}"><rect x="${x-3}" y="${y}" width="6" height="7" fill="#7a6a3a"/><ellipse cx="${x}" cy="${y+16}" rx="7" ry="10" fill="${cols[i%4]}"/><ellipse cx="${x-2}" cy="${y+12}" rx="2" ry="3" fill="#fff" opacity=".6"/></g>`}).join('');
-$('fHost').innerHTML='<option value="">Not decided yet</option>'+PEOPLE.map(p=>`<option>${esc(p)}</option>`).join('');
+$('fHost').innerHTML='<option value="">Not decided yet</option>'+HOSTS.map(p=>`<option>${esc(p)}</option>`).join('');
 $('fDay').innerHTML=DAYS.map(d=>`<option value="${d.id}">${d.name} ${d.id}</option>`).join('');
 
 function status(kind,text){$('dot').className='dot '+kind;$('stat').textContent=text}
@@ -212,7 +213,7 @@ function setMode(){
 
 const needCount=e=>CATS.reduce((n,[k])=>n+e.menu[k].filter(it=>!it.who).length,0);
 const isOpen=e=>e.tag==='meal'&&(!e.host||needCount(e)>0);
-const picker=(key,label)=>`<div class="pick" role="group" aria-label="${esc(label)}">${PEOPLE.map(p=>`<button type="button" data-pick="${esc(p)}" data-key="${esc(key)}">${esc(p)}</button>`).join('')}<button type="button" class="x" data-pickx>Cancel</button></div>`;
+const picker=(key,label)=>`<div class="pick" role="group" aria-label="${esc(label)}">${(key.endsWith('|host')?HOSTS:PEOPLE).map(p=>`<button type="button" data-pick="${esc(p)}" data-key="${esc(key)}">${esc(p)}</button>`).join('')}<button type="button" class="x" data-pickx>Cancel</button></div>`;
 function menuHTML(e,pr){
   if(!CATS.some(([k])=>e.menu[k].length))return '';
   return `<div class="menu">${CATS.map(([k,lab])=>`<div><h4>${lab}</h4>${e.menu[k].length?`<ul>${e.menu[k].map((it,i)=>{
